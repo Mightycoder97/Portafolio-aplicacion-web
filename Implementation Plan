@@ -1,0 +1,48 @@
+# Plan de Migración: IO Group a Next.js + Supabase
+
+Este plan detalla la reestructuración completa de la plataforma IO Group, dividida entre su sitio web público estático y el panel de control administrativo hacia una arquitectura moderna basada en Next.js (App Router), Supabase y Shadcn UI.
+
+## Objetivo
+Modernizar el stack tecnológico para mejorar el rendimiento, la estética del panel de control, mantener el SEO de la web pública e integrar servicios como Supabase (Base de Datos + Auth) y Resend (Mailing). Todo esto construido sobre un nuevo proyecto en Next.js.
+
+## Cambios Propuestos
+
+El trabajo se estructurará en la creación de una nueva carpeta llamada `iogroup-next`.
+Los cambios ocurrirán en etapas incrementales.
+
+### Fase 1: Setup Inicial, Base de Datos y Web Pública
+1. **Traducción de BD**: Usaremos un script propio o procesaremos el archivo `control/database/squema.sql` (que contiene MariaDB/MySQL) para exportarlo como un código SQL nativo de PostgreSQL listo para pegarse en el editor SQL de Supabase. Te entregaré este archivo SQL en pantalla o como un `.sql`.
+2. **Inicializar Proyecto Next.js**: `npx create-next-app@latest iogroup-next` con App Router, TypeScript y Tailwind CSS configurado.
+3. **Instalación de Shadcn UI**: Se instalarán los componentes base de UI usando los comandos de shadcn.
+4. **Sitio Público**: Se migrarán las páginas (`index.html`, `nosotros.html`, `servicios.html`, `blog.html`, `contacto.html`) al App Router (`app/page.tsx`, `app/nosotros/page.tsx`, etc.), adaptando el HTML/Bootstrap actual a Tailwind CSS para clonar visualmente el sitio con exactitud, pero mejorando la carga con Next.js Font y Next.js Image.
+5. **Supabase Auth**: Se integrará `@supabase/supabase-js` para crear el flujo de login del administrador en la ruta `/control/login`.
+
+### Fase 2: Dashboard y Administración Básica
+1. **Layout del Panel**: Se diseñará una nueva interfaz para el panel en `/app/control/layout.tsx` que incluirá una barra lateral de navegación con iconos de Lucide (mucho más moderno y premium que el actual).
+2. **Gestión de Entidades Core**:
+   - Clientes y Empresas (Tablas, formularios de edición).
+   - Sedes de las empresas.
+   - Empleados y Usuarios.
+
+### Fase 3: Operaciones
+Adaptar a la nueva base de datos los siguientes módulos y rediseñarlos con Shadcn UI (Tablas con filtros, diálogos modales para edición, estado en tiempo real):
+- Gestión de Rutas y Vehículos.
+- Servicios (asignar recojo, control del peso).
+- Calendario de recojo.
+- Manifiestos y Guías.
+
+### Fase 4 y 5: Finanzas, CRM, y Funciones Avanzadas
+- Cobranza, Ingresos, Egresos, Facturas.
+- CRM: Módulo de prospectos y ciclo de ventas (Proceso de Alta).
+- Integración de API **Resend** para reemplazar `email_masivo.html` por una ruta de la API de Next.js (`/api/send-newsletter`) que permita enviar correos de campañas y notificaciones de forma económica.
+
+## Plan de Verificación
+
+### Verificación Automatizada y de Frontend
+1. Ejecutaremos `npm run build` en diversas fases para asegurar que las páginas estáticas pre-rendericen sin errores.
+2. Uso de Linters (`eslint` y `prettier`) incorporados en Next.js.
+
+### Verificación Manual (Requerirá asistencia del Usuario)
+1. **Migración de Base de Datos**: Te entregaré el código SQL para que lo corras en la consola de Supabase. Verificaremos que las tablas se creen correctamente y que los datos demo pasen.
+2. **Setup de Variables de Entorno**: Deberás proveer de forma estrictamente local las URLs de Supabase `NEXT_PUBLIC_SUPABASE_URL` y las llaves anónimas `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+3. Revisión UI/UX: Iniciarás el servidor de desarrollo (`npm run dev`) para confirmar que el re-diseño del panel de control tenga el "wow" constrastado con el sitio corporativo que mantiene su mismo diseño.
